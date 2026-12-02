@@ -1,4 +1,17 @@
 export default {
+  manualAchievementTitle: "O elo perdido",
+  manualAchievementDescription: "Desbloquear a funcionalidade de aquisição manual de cores.",
+  manualAxis0: "Componente vermelho",
+  manualAxis1: "Componente verde",
+  manualAxis2: "Componente azul",
+
+  frescoSize: "4096 × 4096 cores",
+  tooltipAvailable: "Disponível",
+  manualCredits: "Créditos: {n}",
+  manualTitle: "Desbloqueio manual",
+  manualHelp: "Clique num píxel disponível para obter a sua cor: é necessário possuir os dois vizinhos imediatos num mesmo eixo RGB. Cada aquisição manual custa um crédito; ganha um a cada 60 cores automáticas. Os troféus e conquistas que não sejam de quantidade estão protegidos.",
+  manualNotice: "Obtida manualmente",
+
   tagline: "Um segundo, uma cor.",
   themeLight: "Tema claro",
   themeDark: "Tema escuro",

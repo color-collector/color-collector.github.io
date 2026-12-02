@@ -21,6 +21,7 @@ export class Game {
     this.updateUI();
   }
   updateUI() {
+    this.manual?.refresh();
     this.elements.count.textContent = this.manager.count.toLocaleString(this.getLanguage() === 'en' ? 'en-US' : 'fr-FR');
     this.elements.percent.textContent = `${(this.manager.count / TOTAL * 100).toFixed(2).replace('.', this.getLanguage() === 'fr' ? ',' : '.')} %`;
     this.elements.progress.style.width = `${this.manager.count / TOTAL * 100}%`;
@@ -53,6 +54,7 @@ export class Game {
       lastId = id;
       newAchievements.push(...this.achievements.acquire(id));
       this.renderer.drawColor(id);
+      this.manual?.onAcquire(id);
     }
     if (lastId !== null) {
       for (const achievement of newAchievements) this.notifications.showAchievement(achievement);
@@ -107,7 +109,7 @@ export class Game {
     try {
       while (this.dirty) {
         this.dirty = false;
-        await saveBitmap(this.db, this.manager.bitmap, this.getTheme(), this.getLanguage(), this.achievements.unlocked);
+        await saveBitmap(this.db, this.manager.bitmap, this.getTheme(), this.getLanguage(), this.achievements.unlocked,this.manual?.state);
       }
     } catch (error) {
       this.dirty = true;

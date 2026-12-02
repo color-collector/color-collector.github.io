@@ -14,10 +14,11 @@ export class ColorTooltip {
   show(e) {
     const p=this.navigation.point(e),id=this.navigation.colorAt(p.x,p.y);
     if(id===null){this.hide();return;}
-    const acquired=this.manager.has(id),hex=colorHex(id);
+    const acquired=this.manager.has(id),hex=colorHex(id),available=!acquired && this.manual?.eligible(id);
+    this.tooltip.classList.toggle("available",!!available);
     this.tooltip.querySelector('.tooltip-swatch').style.background=acquired?hex:'#555b69';
     const code=this.tooltip.querySelector('.tooltip-code');code.textContent=hex;code.classList.toggle('unknown',!acquired);
-    this.tooltip.querySelector('.tooltip-state').textContent=t(acquired?'tooltipObtained':'tooltipUnknown');
+    this.tooltip.querySelector('.tooltip-state').textContent=t(acquired?'tooltipObtained':available?'tooltipAvailable':'tooltipUnknown');
     this.tooltip.hidden=false;
     const rect=this.tooltip.getBoundingClientRect();
     this.tooltip.style.left=`${Math.max(8,Math.min(window.innerWidth-rect.width-8,e.clientX+16))}px`;
