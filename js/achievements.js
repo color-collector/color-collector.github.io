@@ -6,6 +6,7 @@ export const DEFINITIONS = [
   ...[2,3,4].map(n => ({id:`touch-${n}`,type:'touch',target:n})),
   {id:'palindrome-hex',type:'palindrome'},
   {id:'counter-color',type:'counter'},
+  {id:'manual-discovery',type:'manual'},
   ...[['000000','colorTitleBlack'],['FFFFFF','colorTitleWhite'],['ABCDEF','colorTitleABCDEF'],['012345','colorTitle012345'],['777777','colorTitle777777']].map(([hex,titleKey]) => ({id:`color-${hex}`,type:'color',hex:'#'+hex,titleKey}))
 ];
 export class Achievements {
@@ -39,42 +40,53 @@ export class Achievements {
     this.unlocked.add('counter-color');
     return DEFINITIONS.find(d => d.id === 'counter-color');
   }
+  unlockManualDiscovery() {
+    if (this.unlocked.has('manual-discovery')) return null;
+    this.unlocked.add('manual-discovery');
+    return DEFINITIONS.find(d => d.id === 'manual-discovery');
+  }
   neighbors(id) {
     const {x,y}=colorPosition(id),out=[];
     if(x>0)out.push(colorIdAt(x-1,y));if(x<SIDE-1)out.push(colorIdAt(x+1,y));
     if(y>0)out.push(colorIdAt(x,y-1));if(y<SIDE-1)out.push(colorIdAt(x,y+1));
     return out;
   }
-  acquire(id) {
-    const touching=this.neighbors(id).filter(n=>this.manager.has(n));
+  predict(id, count = this.manager.count + 1) {
+    const has = n => n === id || this.manager.has(n);
+    const touching=this.neighbors(id).filter(n=>has(n));
     const changed=[];
-    const unlock=key=>{if(!this.unlocked.has(key)){this.unlocked.add(key);changed.push(key);}};
+    const unlock=key=>{if(!this.unlocked.has(key)){if (!changed.includes(key)) changed.push(key);}};
     const colorAchievement = DEFINITIONS.find(d => d.type === 'color' && Number.parseInt(d.hex.slice(1),16) === id);
     if (colorAchievement) unlock(colorAchievement.id);
     if (!this.unlocked.has('counter-color')) {
       const decimalValue = Achievements.decimalCodeValue(id);
       // Either the newly acquired color qualifies, or the counter has just
       // reached the value of a color that was already in the collection.
-      if ((decimalValue !== null && decimalValue <= this.manager.count) ||
-          (this.manager.count <= 999999 &&
-           this.manager.has(Number.parseInt(String(this.manager.count).padStart(6, '0'), 16)))) {
+      if ((decimalValue !== null && decimalValue <= count) ||
+          (count <= 999999 &&
+           has(Number.parseInt(String(count).padStart(6, '0'), 16)))) {
         unlock('counter-color');
       }
     }
     const hex = id.toString(16).padStart(6, '0');
     if (hex === [...hex].reverse().join('')) unlock('palindrome-hex');
-    for (const d of DEFINITIONS) if (d.type === 'milestone' && this.manager.count >= d.target) unlock(d.id);
+    for (const d of DEFINITIONS) if (d.type === 'milestone' && count >= d.target) unlock(d.id);
     if(touching.length>=2)for(let n=2;n<=touching.length;n++)unlock(`touch-${n}`);
     // Limited BFS: once 10 pixels are found, larger components cannot unlock a new group achievement.
     const visited=new Set([id]),queue=[id];
     for(let i=0;i<queue.length && queue.length<11;i++) {
       for(const n of this.neighbors(queue[i])) {
-        if(!visited.has(n)&&this.manager.has(n)){visited.add(n);queue.push(n);if(queue.length>=11)break;}
+        if(!visited.has(n)&&has(n)){visited.add(n);queue.push(n);if(queue.length>=11)break;}
       }
     }
     // All group thresholds reached by this connected component are unlocked.
-    if(queue.length>=2 && queue.length<=10)unlock(`group-${queue.length}`);
+    for(let n=2;n<=Math.min(queue.length,10);n++)unlock(`group-${n}`);
     return changed.map(key => DEFINITIONS.find(d => d.id === key));
+  }
+  acquire(id) {
+    const changed = this.predict(id, this.manager.count);
+    for (const d of changed) this.unlocked.add(d.id);
+    return changed;
   }
   // Rebuild spatial achievements against the current color-to-pixel mapping.
   // Only add missing achievements: existing unlocks are permanent.
