@@ -1,4 +1,17 @@
 export default {
+  manualAchievementTitle: "Le chaînon manquant",
+  manualAchievementDescription: "Débloquer la fonctionnalité d’acquisition manuelle des couleurs.",
+  manualAxis0: "Composante rouge",
+  manualAxis1: "Composante verte",
+  manualAxis2: "Composante bleue",
+
+  frescoSize: "4096 × 4096 couleurs",
+  tooltipAvailable: "Disponible",
+  manualCredits: "Crédits : {n}",
+  manualTitle: "Déblocage manuel",
+  manualHelp: "Cliquez sur un pixel disponible pour obtenir sa couleur : ses deux voisines immédiates sur un même axe RGB doivent être acquises. Chaque acquisition manuelle coûte un crédit ; vous gagnez un crédit toutes les 60 acquisitions automatiques. Les trophées et les succès hors paliers numériques sont protégés.",
+  manualNotice: "Obtenue manuellement",
+
   tagline: 'Une seconde, une couleur.',
   themeLight: 'Thème clair',
   themeDark: 'Thème sombre',
