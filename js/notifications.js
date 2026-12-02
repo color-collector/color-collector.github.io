@@ -29,17 +29,18 @@ export class Notifications {
       if (item.isConnected) item.classList.add('visible');
     }));
   }
-  show(id) {
+  show(id, manual = false) {
     const hex = colorHex(id), aliases = CSS_COLORS_BY_ID.get(id);
     const item = document.createElement('div'); item.className = 'color-toast';
     if (aliases) item.classList.add('named');
+    if (manual) item.classList.add('manual-toast');
     const swatch = document.createElement('span'); swatch.className = 'toast-swatch'; swatch.style.background = hex;
     const label = document.createElement('span'); label.className = 'toast-label';
     if (aliases) {
       const name = document.createElement('strong'); name.textContent = aliases.join(' · ');
       const code = document.createElement('small'); code.textContent = hex;
       label.append(name, code);
-    } else label.textContent = hex;
+    } else label.textContent = manual ? `${hex} · ${t("manualNotice")}` : hex;
     item.append(swatch, label);
     if (aliases) {
       const close = document.createElement('button');
