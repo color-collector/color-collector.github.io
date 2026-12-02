@@ -1,3 +1,4 @@
+import {ManualUnlock} from './manual-unlock.js';
 import {startAmbientPixels} from './ambient-pixels.js';
 import {t} from './i18n.js';
 import {setupImageTool} from './image-tool.js';
@@ -21,7 +22,7 @@ const elements = {
 startAmbientPixels(document.querySelector('#ambient-colors'));
 try {
   const db = await openStorage();
-  const {bitmap, theme, language, achievements: savedAchievements} = await loadRecord(db);
+  const {bitmap, theme, language, manual, achievements: savedAchievements} = await loadRecord(db);
   setLanguage(language);
   const manager = new ColorManager(bitmap);
   const renderer = new CanvasRenderer(document.querySelector('#fresco'));
@@ -41,7 +42,7 @@ try {
     fullscreenButton.textContent = t(fullscreenButton.dataset.i18n);
     requestAnimationFrame(() => navigation.apply());
   });
-  new ColorTooltip(document.querySelector('#viewport'), document.querySelector('#color-tooltip'), manager, navigation);
+  const tooltip = new ColorTooltip(document.querySelector('#viewport'), document.querySelector('#color-tooltip'), manager, navigation);
   const notifications = new Notifications(document.querySelector('#notifications'));
   const achievements = new Achievements(document.querySelector('#achievements-dialog'), manager, savedAchievements);
   const counterAchievement = achievements.reconcileCounter();
@@ -50,6 +51,9 @@ try {
   for (const achievement of newSpatialAchievements) notifications.showAchievement(achievement);
   new Trophies(document.querySelector('#trophies-dialog'), manager);
   const game = new Game(manager, renderer, db, elements, notifications, () => settings.theme, id => navigation.flash(id), achievements, getLanguage);
+  game.manual = new ManualUnlock(game, navigation, manual);
+  tooltip.manual = game.manual;
+  await game.manual.initialize();
   settings.onChange = () => game.saveSettings();
   setupBackup(game, settings);
   setupImageTool(game, settings);
