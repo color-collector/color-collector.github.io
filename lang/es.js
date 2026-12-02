@@ -1,4 +1,17 @@
 export default {
+  manualAchievementTitle: "El eslabón perdido",
+  manualAchievementDescription: "Desbloquear la función de adquisición manual de colores.",
+  manualAxis0: "Componente rojo",
+  manualAxis1: "Componente verde",
+  manualAxis2: "Componente azul",
+
+  frescoSize: "4096 × 4096 colores",
+  tooltipAvailable: "Disponible",
+  manualCredits: "Créditos: {n}",
+  manualTitle: "Desbloqueo manual",
+  manualHelp: "Haz clic en un píxel disponible para obtener su color: debes tener sus dos vecinos inmediatos en un mismo eje RGB. Cada adquisición manual cuesta un crédito; ganas uno cada 60 colores automáticos. Los trofeos y logros que no sean de cantidad están protegidos.",
+  manualNotice: "Obtenido manualmente",
+
   tagline: "Un segundo, un color.",
   themeLight: "Tema claro",
   themeDark: "Tema oscuro",
