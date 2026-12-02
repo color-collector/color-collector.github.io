@@ -1,4 +1,4 @@
-# Color Collector — v1.0
+# Color Collector — v2.0
 
 One second, one color.
 
