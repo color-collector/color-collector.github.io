@@ -19,7 +19,12 @@ export class CanvasNavigation {
   bounds() { return {w:this.viewport.clientWidth,h:this.viewport.clientHeight}; }
   apply() {
     const {w,h} = this.bounds(); const size = Math.min(w,h);
-    this.base = size / SIDE;
+    const nextBase = size / SIDE;
+    if (!nextBase) return;
+    if (this.base && this.base !== nextBase && this.scale !== 1) {
+      this.scale *= this.base / nextBase;
+    }
+    this.base = nextBase;
     const drawn = size * this.scale;
     const clamp = (offset, available) => drawn <= available ? (available-drawn)/2 : Math.max(available-drawn,Math.min(0,offset));
     this.x = clamp(this.x,w); this.y = clamp(this.y,h);
@@ -36,8 +41,17 @@ export class CanvasNavigation {
     for (const flash of this.flashes) this.placeFlash(flash);
   }
   zoom(factor,px,py) {
-    const old = this.scale; this.scale = Math.min(256,Math.max(1,old*factor));
+    const old = this.scale; this.scale = Math.min(Math.max(256,10/this.base),Math.max(1,old*factor));
     const ratio = this.scale/old; this.x = px-(px-this.x)*ratio; this.y = py-(py-this.y)*ratio; this.apply();
+  }
+  focus(id) {
+    const {w,h}=this.bounds(), p=colorPosition(id);
+    const base=Math.min(w,h)/SIDE;
+    if (!base) return;
+    this.base=base;
+    this.scale=10/base; this.x=w/2-(p.x+.5)*10; this.y=h/2-(p.y+.5)*10;
+    this.viewport.scrollLeft=0; this.viewport.scrollTop=0;
+    this.apply();
   }
   reset() { this.scale=1;this.x=0;this.y=0;this.apply(); }
   zoomToPercent(percent) { const {w,h}=this.bounds(); this.zoom((percent/100/this.base)/this.scale,w/2,h/2); }
@@ -62,8 +76,8 @@ export class CanvasNavigation {
   }
   down(e) {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    this.viewport.setPointerCapture(e.pointerId); this.pointers.set(e.pointerId,this.point(e)); this.dragged=false;
-    if (this.pointers.size===2) this.pinch=this.pinchInfo();
+    this.viewport.setPointerCapture(e.pointerId); if (!this.pointers.size) this.dragged=false; this.pointers.set(e.pointerId,this.point(e));
+    if (this.pointers.size===2) { this.pinch=this.pinchInfo(); this.dragged=true; }
   }
   pinchInfo() {
     const [a,b]=[...this.pointers.values()];
