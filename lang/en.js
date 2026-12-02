@@ -1,4 +1,17 @@
 export default {
+  manualAchievementTitle: "The Missing Link",
+  manualAchievementDescription: "Unlock the manual color acquisition feature.",
+  manualAxis0: "Red component",
+  manualAxis1: "Green component",
+  manualAxis2: "Blue component",
+
+  frescoSize: "4096 × 4096 colors",
+  tooltipAvailable: "Available",
+  manualCredits: "Credits: {n}",
+  manualTitle: "Manual unlock",
+  manualHelp: "Click an available pixel to collect its color: both immediate neighbors on one RGB axis must be collected. Each manual acquisition costs one credit; earn one every 60 automatic draws. Trophies and non-milestone achievements are protected.",
+  manualNotice: "Manually collected",
+
   tagline: 'One second, one color.',
   themeLight: 'Light theme',
   themeDark: 'Dark theme',
